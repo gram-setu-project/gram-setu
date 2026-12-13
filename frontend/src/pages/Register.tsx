@@ -1,72 +1,102 @@
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UserRound, Mail, LockKeyhole } from "lucide-react";
 import Navbar from "../components/Navbar.";
+import { supabase } from "../lib/supabase";
 
 export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setError("");
+    setSuccess("");
+
     if (name.trim().length < 2) {
-  setError("Please enter your full name.");
-  return;
-}
+      setError("Please enter your full name.");
+      return;
+    }
 
-if (password.length < 8) {
-  setError("Password must contain at least 8 characters.");
-  return;
-}
+    if (password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    setLoading(true);
 
-const users = JSON.parse(
-  localStorage.getItem("gramsetu-users") || "[]"
-);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
 
-if (
-  users.some(
-    (user: { email: string }) =>
-      user.email.trim().toLowerCase() === normalizedEmail
-  )
-) {
-  setError("An account with this email already exists.");
-  return;
-}
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            full_name: name.trim(),
+          },
+        },
+      });
 
-    const newUser = {
-  name: name.trim(),
-  email: normalizedEmail,
-  password,
-  role: "citizen",
-};
+      if (signUpError) {
+        throw signUpError;
+      }
 
-    localStorage.setItem(
-      "gramsetu-users",
-      JSON.stringify([...users, newUser])
-    );
+      if (data.user) {
+        setSuccess(
+          "Registration successful! Please check your email if verification is required, then log in."
+        );
 
-    navigate("/login");
+        setName("");
+        setEmail("");
+        setPassword("");
+
+        // If email confirmation is enabled, the user must
+        // verify their email before logging in.
+        if (data.session) {
+          setTimeout(() => navigate("/dashboard"), 1200);
+        } else {
+          setTimeout(() => navigate("/login"), 1800);
+        }
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Registration failed. Please try again.";
+
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <>
       <Navbar />
+
       <main className="auth-page">
         <section className="auth-card">
-          <div className="auth-icon"><UserRound size={27} /></div>
+          <div className="auth-icon">
+            <UserRound size={27} />
+          </div>
+
           <span className="eyebrow">JOIN YOUR COMMUNITY</span>
           <h1>Create an account</h1>
           <p>Register to access Gram Setu citizen services.</p>
 
           <form onSubmit={handleSubmit} className="auth-form">
             <label htmlFor="register-name">Full name</label>
+
             <div className="auth-input">
               <UserRound size={18} />
               <input
@@ -80,6 +110,7 @@ if (
             </div>
 
             <label htmlFor="register-email">Email address</label>
+
             <div className="auth-input">
               <Mail size={18} />
               <input
@@ -93,6 +124,7 @@ if (
             </div>
 
             <label htmlFor="register-password">Password</label>
+
             <div className="auth-input">
               <LockKeyhole size={18} />
               <input
@@ -106,10 +138,24 @@ if (
               />
             </div>
 
-            {error && <p className="auth-error" role="alert">{error}</p>}
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
 
-            <button className="primary-button auth-submit" type="submit">
-              Create Account
+            {success && (
+              <p className="auth-success" role="status">
+                {success}
+              </p>
+            )}
+
+            <button
+              className="primary-button auth-submit"
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 

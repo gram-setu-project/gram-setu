@@ -1,77 +1,88 @@
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LockKeyhole, Mail, ArrowRight } from "lucide-react";
 import Navbar from "../components/Navbar.";
+import { supabase } from "../lib/supabase";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Local development demo account only.
-// Remove this shortcut before deployment.
-if (
-  import.meta.env.DEV &&
-  email === "admin@gramsetu.local" &&
-  password === "AdminDemo123!"
-) {
-  localStorage.setItem(
-    "gramsetu-current-user",
-    JSON.stringify({
-      name: "Gram Setu Admin",
-      email,
-      role: "admin",
-    })
-  );
-  window.dispatchEvent(new Event("gramsetu-auth-changed"));
 
-
-  navigate("/admin");
-  return;
-}
     setError("");
+    setLoading(true);
 
-    const users = JSON.parse(
-      localStorage.getItem("gramsetu-users") || "[]"
-    );
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
 
-    const normalizedEmail = email.trim().toLowerCase();
+      // Authenticate using Supabase Auth
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
 
-const user = users.find(
-  (item: { email: string; password: string }) =>
-    item.email.trim().toLowerCase() === normalizedEmail &&
-    item.password === password
-);
+      if (loginError) {
+        throw loginError;
+      }
 
-    if (!user) {
-      setError("Invalid email or password. Please register first.");
-      return;
+      // Fetch the user's profile and role
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        await supabase.auth.signOut();
+        throw new Error(
+          "Your user profile could not be found. Please contact support."
+        );
+      }
+
+      // Redirect based on the database role
+      if (profile.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Login failed. Please try again.";
+
+      setError(message);
+    } finally {
+      setLoading(false);
     }
-
-    localStorage.setItem(
-      "gramsetu-current-user",
-      JSON.stringify({ name: user.name, email: user.email, role: user.role })
-    );
-
-    navigate(user.role === "admin" ? "/admin" : "/dashboard");
   }
 
   return (
     <>
       <Navbar />
+
       <main className="auth-page">
         <section className="auth-card">
-          <div className="auth-icon"><LockKeyhole size={27} /></div>
+          <div className="auth-icon">
+            <LockKeyhole size={27} />
+          </div>
+
           <span className="eyebrow">WELCOME TO GRAM SETU</span>
           <h1>Login to your account</h1>
           <p>Access village services and community updates.</p>
 
           <form onSubmit={handleSubmit} className="auth-form">
             <label htmlFor="login-email">Email address</label>
+
             <div className="auth-input">
               <Mail size={18} />
               <input
@@ -85,6 +96,7 @@ const user = users.find(
             </div>
 
             <label htmlFor="login-password">Password</label>
+
             <div className="auth-input">
               <LockKeyhole size={18} />
               <input
@@ -97,10 +109,19 @@ const user = users.find(
               />
             </div>
 
-            {error && <p className="auth-error" role="alert">{error}</p>}
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
 
-            <button className="primary-button auth-submit" type="submit">
-              Login <ArrowRight size={17} />
+            <button
+              className="primary-button auth-submit"
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? "Logging in..." : "Login"}
+              {!loading && <ArrowRight size={17} />}
             </button>
           </form>
 
@@ -109,6 +130,6 @@ const user = users.find(
           </p>
         </section>
       </main>
-        </>
+    </>
   );
 }

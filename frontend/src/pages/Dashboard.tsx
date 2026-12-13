@@ -11,11 +11,11 @@ import {
   LogOut,
 } from "lucide-react";
 import Navbar from "../components/Navbar.";
+import { supabase } from "../lib/supabase";
 
 type User = {
   name: string;
   email: string;
-  role: string;
 };
 
 const dashboardLinks = [
@@ -47,27 +47,95 @@ const dashboardLinks = [
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    const saved = localStorage.getItem("gramsetu-current-user");
+    let active = true;
 
-    if (!saved) {
-      navigate("/login");
+    async function loadUser() {
+      try {
+        // Get the currently authenticated Supabase user
+        const { data: authData, error: authError } =
+          await supabase.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!authData.user) {
+          navigate("/login", { replace: true });
+          return;
+        }
+
+        // Fetch the user's profile from Supabase
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("full_name, email, role")
+          .eq("id", authData.user.id)
+          .single();
+
+        if (profileError) throw profileError;
+
+        if (!profile) {
+          throw new Error("User profile not found.");
+        }
+
+        // Admins should use the admin dashboard
+        if (profile.role === "admin") {
+          navigate("/admin", { replace: true });
+          return;
+        }
+
+        if (active) {
+          setUser({
+            name: profile.full_name || "Citizen",
+            email: profile.email || authData.user.email || "",
+          });
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load your dashboard."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadUser();
+
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+
+  async function logout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setError(error.message);
       return;
     }
 
-    try {
-      setUser(JSON.parse(saved) as User);
-    } catch {
-      localStorage.removeItem("gramsetu-current-user");
-      navigate("/login");
-    }
-  }, [navigate]);
+    navigate("/login", { replace: true });
+  }
 
-  function logout() {
-    localStorage.removeItem("gramsetu-current-user");
-    navigate("/login");
+  if (loading) {
+    return <main className="dashboard-page">Loading your dashboard...</main>;
+  }
+
+  if (error) {
+    return (
+      <main className="dashboard-page">
+        <p className="auth-error">{error}</p>
+        <button onClick={() => navigate("/login")}>
+          Back to Login
+        </button>
+      </main>
+    );
   }
 
   if (!user) return null;

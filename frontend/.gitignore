@@ -1,14 +1,11 @@
-# Dependencies
 node_modules/
-frontend/node_modules/
-
-# Build output
-frontend/dist/
-
-# Environment variables and secrets
+dist/
 .env
 .env.*
 !.env.example
-
-# Logs
-npm-debug.log*
+__pycache__/
+.venv/
+venv/
+*.h5
+*.keras
+*.zip
