@@ -1,8 +1,16 @@
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { UserRound, LogOut } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  UserRound,
+  LogOut,
+  Bell,
+  ChevronDown,
+  LayoutDashboard,
+} from "lucide-react";
+
 import { supabase } from "../lib/supabase";
+import "../pages/CitizenUI.css";
 
 type CurrentUser = {
   name: string;
@@ -10,35 +18,53 @@ type CurrentUser = {
   role: "citizen" | "admin";
 };
 
+const navigation = [
+  { title: "Home", path: "/" },
+  { title: "Announcements", path: "/announcements" },
+  { title: "Services", path: "/services" },
+  { title: "Complaints", path: "/complaints" },
+  { title: "Polls", path: "/polls" },
+  { title: "Village Info", path: "/village-info" },
+  { title: "Events", path: "/events" },
+  { title: "Calendar", path: "/calendar" },
+  { title: "Jobs", path: "/jobs" },
+];
+
 export default function Navbar() {
-  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const navigate = useNavigate();
+
+  const [currentUser, setCurrentUser] =
+    useState<CurrentUser | null>(null);
+
   const [profileOpen, setProfileOpen] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  const navigate = useNavigate();
-
   useEffect(() => {
     let active = true;
+    let requestId = 0;
 
     async function loadUser(userId: string) {
+      const currentRequest = ++requestId;
+
       const { data, error } = await supabase
         .from("profiles")
-        .select("full_name, email, role")
+        .select("full_name,email,role")
         .eq("id", userId)
         .single();
 
-      if (!active) return;
+      if (!active || currentRequest !== requestId) return;
 
       if (error || !data) {
         setCurrentUser(null);
-        return;
+      } else {
+        setCurrentUser({
+          name: data.full_name || "User",
+          email: data.email || "",
+          role: data.role === "admin" ? "admin" : "citizen",
+        });
       }
 
-      setCurrentUser({
-        name: data.full_name || "User",
-        email: data.email || "",
-        role: data.role === "admin" ? "admin" : "citizen",
-      });
+      setCheckingSession(false);
     }
 
     async function checkSession() {
@@ -53,28 +79,26 @@ export default function Navbar() {
       }
 
       await loadUser(data.session.user.id);
-
-      if (active) setCheckingSession(false);
     }
 
-    checkSession();
+    void checkSession();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+
       setProfileOpen(false);
 
       if (!session) {
+        requestId++;
         setCurrentUser(null);
         setCheckingSession(false);
         return;
       }
 
-      // Load the profile outside the auth callback.
       setTimeout(() => {
-        if (active) {
-          void loadUser(session.user.id);
-        }
+        if (active) void loadUser(session.user.id);
       }, 0);
     });
 
@@ -97,60 +121,93 @@ export default function Navbar() {
     navigate("/", { replace: true });
   }
 
+  const dashboardPath =
+    currentUser?.role === "admin" ? "/admin" : "/dashboard";
+
+  const notificationPath =
+    currentUser?.role === "admin"
+      ? "/admin/notifications"
+      : "/notifications";
+
   return (
     <header className="navbar">
       <Link to="/" className="brand">
         <span className="brand-icon">ग्रा</span>
+
         <span>
           <strong>Gram Setu</strong>
           <small>Digital Bridge for Village Governance</small>
         </span>
       </Link>
 
-      <nav className="nav-links">
-        <Link to="/">Home</Link>
-        <Link to="/announcements">Announcements</Link>
-        <Link to="/services">Services</Link>
-        <Link to="/complaints">Complaints</Link>
-        <Link to="/polls">Polls</Link>
-        <Link to="/village-info">Village Info</Link>
-        <Link to="/events">Events</Link>
-        <Link to="/calendar">Calendar</Link>
-        <Link to="/jobs">Jobs</Link>
+      <nav className="nav-links" aria-label="Main navigation">
+        {navigation.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            end={item.path === "/"}
+            className={({ isActive }) =>
+              isActive ? "active" : ""
+            }
+          >
+            {item.title}
+          </NavLink>
+        ))}
       </nav>
 
       {checkingSession ? (
         <span>Loading...</span>
       ) : currentUser ? (
-        <div className="profile-menu">
-          <button
-            type="button"
-            className="profile-button"
-            onClick={() => setProfileOpen((open) => !open)}
-            aria-expanded={profileOpen}
+        <div className="cu-nav-actions">
+          <Link
+            className="cu-notification-link"
+            to={notificationPath}
+            aria-label="Notifications"
+            title="Notifications"
           >
-            <UserRound size={20} />
-            <span>{currentUser.name}</span>
-          </button>
+            <Bell size={20} />
+          </Link>
 
-          {profileOpen && (
-            <div className="profile-dropdown">
-              <p>{currentUser.email}</p>
-              <Link to="/notifications" onClick={() => setProfileOpen(false)}>Notifications</Link>
+          <div className="profile-menu">
+            <button
+              type="button"
+              className="profile-button"
+              onClick={() => setProfileOpen((open) => !open)}
+              aria-expanded={profileOpen}
+            >
+              <UserRound size={19} />
+              <span>{currentUser.name}</span>
+              <ChevronDown size={15} />
+            </button>
 
-              <Link
-                to={currentUser.role === "admin" ? "/admin" : "/dashboard"}
-                onClick={() => setProfileOpen(false)}
-              >
-                My Dashboard
-              </Link>
+            {profileOpen && (
+              <div className="profile-dropdown">
+                <strong>{currentUser.name}</strong>
+                <p>{currentUser.email}</p>
 
-              <button type="button" onClick={handleLogout}>
-                <LogOut size={16} />
-                Logout
-              </button>
-            </div>
-          )}
+                <Link
+                  to={dashboardPath}
+                  onClick={() => setProfileOpen(false)}
+                >
+                  <LayoutDashboard size={17} />
+                  My Dashboard
+                </Link>
+
+                <Link
+                  to={notificationPath}
+                  onClick={() => setProfileOpen(false)}
+                >
+                  <Bell size={17} />
+                  Notifications
+                </Link>
+
+                <button type="button" onClick={handleLogout}>
+                  <LogOut size={17} />
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <Link to="/login" className="primary-button">

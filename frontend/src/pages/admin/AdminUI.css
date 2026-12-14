@@ -1,0 +1,48 @@
+
+/* Admin-only visual refresh */
+.admin-top-header .admin-ui-notification {display:grid;place-items:center;width:42px;height:42px;border:1px solid #dce5d8;border-radius:10px;color:#174b35;background:#f6f8f4}
+.admin-top-header .admin-user-info > svg {box-sizing:content-box;padding:10px;border-radius:50%;background:#e5f1e7}
+.admin-content .g7-admin {max-width:none;padding:0;color:#174b35}
+.admin-content .g7-admin > header,.admin-ui-complaints .admin-heading,.admin-ui-announcements .admin-heading {background:linear-gradient(115deg,#164b35,#267348);color:white;border:0;border-radius:16px;padding:28px;margin-bottom:24px}
+.admin-content .g7-admin > header h1,.admin-ui-complaints .admin-heading h1,.admin-ui-announcements .admin-heading h1 {color:white;margin:8px 0;font-size:30px}
+.admin-ui-complaints .admin-heading p,.admin-ui-announcements .admin-heading p,.admin-ui-complaints .eyebrow,.admin-ui-announcements .eyebrow {color:#d6ecdc}
+.admin-content .g7-admin > header small {letter-spacing:2px;color:#cbe7d3;font-weight:700}
+.admin-content .g7-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;margin-bottom:24px}
+.admin-content .g7-summary article {background:white;border:1px solid #dfe7da;border-radius:14px;padding:22px;display:grid;gap:12px}
+.admin-content .g7-summary small {color:#65786a;font-size:13px}
+.admin-content .g7-summary strong {font-size:30px}
+.admin-content .g7-admin .g7-card,.admin-ui-complaints .admin-panel,.admin-ui-announcements .admin-panel {border-radius:16px;padding:24px;border:1px solid #dfe7da;box-shadow:0 4px 18px #174b3506}
+.admin-content .g7-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.admin-content .g7-fields label:has(textarea) {grid-column:1/-1}
+.admin-content .g7-admin label {font-size:13px;font-weight:600}
+.admin-content .g7-admin input:not([type=checkbox]),.admin-content .g7-admin textarea {width:100%;font:inherit;padding:12px;border:1px solid #d6e1d4;border-radius:9px}
+.admin-content .g7-admin input:focus,.admin-content .g7-admin textarea:focus {outline:2px solid #79aa89;outline-offset:2px}
+.admin-content .g7-admin .g7-check {display:flex;align-items:center;gap:10px;padding:12px;background:#f1f6ef;border-radius:9px}
+.admin-content .g7-check input {accent-color:#267348}
+.admin-content .g7-actions,.admin-content .g7-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.admin-content .g7-toolbar {margin:28px 0 16px}
+.admin-content .g7-toolbar h2 {margin:0 auto 0 0}
+.admin-content .g7-toolbar input {max-width:300px}
+.admin-content .g7-admin button {border:1px solid transparent;font:inherit;font-size:13px;font-weight:600;padding:11px 16px}
+.admin-content .g7-admin button.g7-secondary {background:#eef5ee;color:#174b35;border-color:#d6e1d4}
+.admin-content .g7-admin button.g7-danger {background:#fff2f1;color:#a52b25;border-color:#f0d4d1}
+.admin-content .g7-record-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.admin-content .g7-record {margin:0;min-width:0}
+.admin-content .g7-record p {font-size:13px;line-height:1.7;color:#52675a}
+.admin-content .g7-record .g7-actions {margin-top:18px;padding-top:16px;border-top:1px solid #edf0e9}
+.admin-content .g7-pill {display:inline-block;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;margin-top:10px}
+.admin-content .g7-pill.visible {background:#e1f3e6;color:#216638}
+.admin-content .g7-pill.hidden {background:#fff0d6;color:#95631a}
+.admin-content .g7-results {background:#f4f7f1;padding:14px;border-radius:10px;margin-top:16px}
+.admin-content .g7-results progress {display:block;width:100%;height:10px;accent-color:#267348;margin:8px 0}
+.admin-content .g7-table-wrap {overflow-x:auto;background:white;border:1px solid #dfe7da;border-radius:14px;padding:16px}
+.admin-content .g7-table-wrap table {width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.admin-content .g7-table-wrap th,.admin-content .g7-table-wrap td {padding:15px;border-bottom:1px solid #edf0e9;overflow-wrap:anywhere}
+.admin-content .g7-table-wrap th {background:#f1f5ef}
+.admin-ui-complaints .complaint-stat-card,.admin-ui-announcements .admin-stats article {border-radius:14px;box-shadow:0 4px 18px #174b3506}
+.admin-ui-complaints .admin-complaint-card,.admin-ui-announcements .announcement-admin-card {border-radius:14px}
+.admin-ui-complaints .admin-complaint-actions .primary-button,.admin-ui-announcements .primary-button {border:0}
+.admin-ui-announcements .admin-form {max-width:none}
+.admin-ui-announcements .announcement-admin-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1050px){.admin-content .g7-record-grid,.admin-ui-announcements .announcement-admin-list {grid-template-columns:1fr}}
+@media(max-width:700px){.admin-content .g7-fields {grid-template-columns:1fr}.admin-content .g7-toolbar input {max-width:none}.admin-content .g7-admin .g7-card {padding:16px}}

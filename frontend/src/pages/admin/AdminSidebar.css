@@ -1,0 +1,405 @@
+
+/* ==========================================
+   GRAM SETU - ADMIN SIDEBAR REDESIGN
+   Phase 7.1.2
+========================================== */
+
+/* Main sidebar */
+
+.admin-sidebar.gs-admin-sidebar {
+  width: 252px;
+  height: 100vh;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 14px;
+  background: linear-gradient(
+    180deg,
+    #174b35 0%,
+    #123c2b 100%
+  );
+  color: white;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Brand section */
+
+.gs-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 4px 19px;
+  border-bottom: 1px solid #ffffff20;
+  flex-shrink: 0;
+}
+
+.gs-sidebar-logo {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  background: #ffffff15;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  color: #e4f5e8;
+}
+
+.gs-sidebar-brand-text {
+  min-width: 0;
+}
+
+.gs-sidebar-brand-text h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.gs-sidebar-brand-text small {
+  display: block;
+  margin-top: 5px;
+  color: #b9d9c5;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Sidebar scrollable area */
+
+.gs-sidebar-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff30 transparent;
+}
+
+.gs-sidebar-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.gs-sidebar-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.gs-sidebar-body::-webkit-scrollbar-thumb {
+  background: #ffffff30;
+  border-radius: 10px;
+}
+
+/* Navigation groups */
+
+.gs-sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-top: 16px;
+}
+
+.gs-sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gs-sidebar-label {
+  margin: 0;
+  padding: 0 11px;
+  color: #a8cbb5;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.gs-sidebar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Navigation links */
+
+.gs-sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 39px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #d9e9df;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.gs-sidebar-link-icon {
+  flex-shrink: 0;
+  color: #b9d9c5;
+}
+
+.gs-sidebar-link > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.gs-sidebar-arrow {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Hover state */
+
+.gs-sidebar-link:hover {
+  background: #ffffff0e;
+  color: #ffffff;
+}
+
+.gs-sidebar-link:hover .gs-sidebar-arrow {
+  opacity: 0.7;
+}
+
+/* Active navigation item */
+
+.gs-sidebar-link.active {
+  background: #327352;
+  border-color: #ffffff15;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.gs-sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  background: #a6e0b4;
+  border-radius: 0 4px 4px 0;
+}
+
+.gs-sidebar-link.active .gs-sidebar-link-icon {
+  color: #ffffff;
+}
+
+.gs-sidebar-link.active .gs-sidebar-arrow {
+  opacity: 1;
+}
+
+/* Keyboard accessibility */
+
+.gs-sidebar-link:focus-visible,
+.gs-sidebar-website:focus-visible,
+.gs-sidebar-toggle:focus-visible {
+  outline: 2px solid #b4e7c3;
+  outline-offset: -2px;
+}
+
+/* Footer */
+
+.gs-sidebar-footer {
+  margin-top: auto;
+  padding-top: 17px;
+  padding-bottom: 2px;
+}
+
+.gs-sidebar-website {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 10px;
+  border-top: 1px solid #ffffff20;
+  color: #d9e9df;
+  font-size: 11px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.gs-sidebar-website span {
+  flex: 1;
+}
+
+.gs-sidebar-website svg {
+  flex-shrink: 0;
+}
+
+.gs-sidebar-website:hover {
+  color: #ffffff;
+}
+
+/* Gram Panchayat information */
+
+.gs-sidebar-footer-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border: 1px solid #ffffff10;
+  border-radius: 9px;
+  background: #ffffff08;
+  color: #a8cbb5;
+}
+
+.gs-sidebar-footer-info svg {
+  flex-shrink: 0;
+}
+
+.gs-sidebar-footer-info strong {
+  display: block;
+  color: #e0eee4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gs-sidebar-footer-info small {
+  display: block;
+  margin-top: 4px;
+  color: #a8cbb5;
+  font-size: 9px;
+}
+
+/* Mobile toggle */
+
+.gs-sidebar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  background: #ffffff10;
+  color: white;
+  cursor: pointer;
+}
+
+/* Tablet responsive design */
+
+@media (max-width: 1000px) {
+  .admin-sidebar.gs-admin-sidebar {
+    width: 225px;
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .gs-sidebar-brand-text h2 {
+    font-size: 19px;
+  }
+
+  .gs-sidebar-link {
+    font-size: 11px;
+    gap: 9px;
+  }
+}
+
+/* Compact desktop screens */
+
+@media (min-width: 651px) and (max-height: 850px) {
+  .admin-sidebar.gs-admin-sidebar {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+
+  .gs-sidebar-brand {
+    padding-bottom: 13px;
+  }
+
+  .gs-sidebar-navigation {
+    padding-top: 12px;
+    gap: 11px;
+  }
+
+  .gs-sidebar-group {
+    gap: 5px;
+  }
+
+  .gs-sidebar-links {
+    gap: 2px;
+  }
+
+  .gs-sidebar-link {
+    min-height: 35px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .gs-sidebar-footer {
+    padding-top: 12px;
+  }
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 650px) {
+  .admin-sidebar.gs-admin-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    padding: 13px 16px;
+    overflow: visible;
+  }
+
+  .gs-sidebar-brand {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .gs-sidebar-toggle {
+    display: flex;
+  }
+
+  .gs-sidebar-body {
+    display: none;
+  }
+
+  .gs-sidebar-body.is-open {
+    display: flex;
+    max-height: 70vh;
+    max-height: 70dvh;
+    margin-top: 14px;
+    padding-top: 4px;
+    border-top: 1px solid #ffffff20;
+    overflow-y: auto;
+  }
+
+  .gs-sidebar-link {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .gs-sidebar-label {
+    font-size: 10px;
+  }
+
+  .gs-sidebar-footer {
+    margin-top: 15px;
+  }
+}
+
+/* Reduced motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-admin-sidebar *,
+  .gs-admin-sidebar *::before,
+  .gs-admin-sidebar *::after {
+    transition: none !important;
+  }
+}

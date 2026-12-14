@@ -224,7 +224,7 @@ export default function AdminComplaints() {
   ).length;
 
   return (
-    <div className="admin-complaints-page">
+    <div className="admin-complaints-page admin-ui-complaints">
 
       {/* Page heading */}
       <section className="admin-heading">

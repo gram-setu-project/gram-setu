@@ -306,7 +306,7 @@ export default function AdminAnnouncements() {
   ).length;
 
   return (
-    <main className="admin-page">
+    <main className="admin-page admin-ui-announcements">
       {/* Page heading */}
       <section className="admin-heading">
         <div className="admin-heading-icon">

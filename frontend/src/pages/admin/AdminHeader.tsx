@@ -1,6 +1,8 @@
+import "./AdminUI.css";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
+  Bell,
   UserRound,
   LogOut,
   ShieldCheck,
@@ -43,6 +45,7 @@ export default function AdminHeader({
       </div>
 
       <div className="admin-header-actions">
+        <Link className="admin-ui-notification" to="/admin/notifications" aria-label="Manage notifications"><Bell size={20} /></Link>
         <div className="admin-user-info">
           <UserRound size={21} />
 

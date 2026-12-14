@@ -1,7 +1,6 @@
-import { Stats } from "./Governance";
 
-import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   UserRound,
   FileText,
@@ -10,87 +9,171 @@ import {
   CalendarDays,
   ArrowRight,
   LogOut,
+  Vote,
+  Briefcase,
+  Building2,
+  Megaphone,
+  Calendar,
+  RefreshCw,
 } from "lucide-react";
+
 import Navbar from "../components/Navbar.";
 import { supabase } from "../lib/supabase";
+import "./CitizenUI.css";
 
-type User = {
-  name: string;
+type Profile = {
+  full_name: string;
   email: string;
+  role: string;
+  village: string | null;
+  phone: string | null;
 };
 
-const dashboardLinks = [
+type Counts = {
+  complaints: number;
+  votes: number;
+  notifications: number;
+};
+
+const modules = [
   {
     title: "My Complaints",
-    description: "Submit and track local issues.",
+    description: "Submit and track your village issues.",
     icon: FileText,
     path: "/complaints",
   },
   {
     title: "Announcements",
-    description: "Read village notices and updates.",
-    icon: Bell,
+    description: "Read important notices and updates.",
+    icon: Megaphone,
     path: "/announcements",
   },
   {
     title: "Village Services",
-    description: "Explore available public services.",
+    description: "Explore government and village services.",
     icon: Landmark,
     path: "/services",
   },
   {
-    title: "Events & Calendar",
-    description: "Stay updated on community events.",
+    title: "Village Polls",
+    description: "Participate in community decisions.",
+    icon: Vote,
+    path: "/polls",
+  },
+  {
+    title: "Village Events",
+    description: "Discover upcoming community events.",
     icon: CalendarDays,
+    path: "/events",
+  },
+  {
+    title: "Job Opportunities",
+    description: "Find available employment opportunities.",
+    icon: Briefcase,
+    path: "/jobs",
+  },
+  {
+    title: "Village Calendar",
+    description: "View important dates and meetings.",
+    icon: Calendar,
     path: "/calendar",
+  },
+  {
+    title: "Village Information",
+    description: "Know your village and Gram Panchayat.",
+    icon: Building2,
+    path: "/village-info",
+  },
+  {
+    title: "Notifications",
+    description: "Check your personal updates.",
+    icon: Bell,
+    path: "/notifications",
   },
 ];
 
 export default function Dashboard() {
-  const [user, setUser] = useState<User | null>(null);
+  const navigate = useNavigate();
+
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [counts, setCounts] = useState<Counts | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const [statsError, setStatsError] = useState("");
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     let active = true;
 
-    async function loadUser() {
+    async function loadDashboard() {
+      setLoading(true);
+      setError("");
+      setStatsError("");
+      setCounts(null);
+
       try {
-        // Get the currently authenticated Supabase user
-        const { data: authData, error: authError } =
+        const { data: auth, error: authError } =
           await supabase.auth.getUser();
 
-        if (authError) throw authError;
+        if (!active) return;
 
-        if (!authData.user) {
+        if (!auth.user) {
           navigate("/login", { replace: true });
           return;
         }
 
-        // Fetch the user's profile from Supabase
-        const { data: profile, error: profileError } = await supabase
+        if (authError) throw authError;
+
+        const userId = auth.user.id;
+
+        const { data, error: profileError } = await supabase
           .from("profiles")
-          .select("full_name, email, role")
-          .eq("id", authData.user.id)
+          .select("full_name,email,role,village,phone")
+          .eq("id", userId)
           .single();
+
+        if (!active) return;
 
         if (profileError) throw profileError;
 
-        if (!profile) {
-          throw new Error("User profile not found.");
-        }
-
-        // Admins should use the admin dashboard
-        if (profile.role === "admin") {
+        if (data.role === "admin") {
           navigate("/admin", { replace: true });
           return;
         }
 
-        if (active) {
-          setUser({
-            name: profile.full_name || "Citizen",
-            email: profile.email || authData.user.email || "",
+        setProfile(data);
+
+        const results = await Promise.all([
+          supabase
+            .from("complaints")
+            .select("id", { count: "exact", head: true })
+            .eq("citizen_id", userId),
+
+          supabase
+            .from("votes")
+            .select("id", { count: "exact", head: true })
+            .eq("citizen_id", userId),
+
+          supabase
+            .from("notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", userId)
+            .eq("is_read", false),
+        ]);
+
+        if (!active) return;
+
+        const failed = results.find((result) => result.error);
+
+        if (failed) {
+          setStatsError(
+            failed.error?.message || "Unable to load statistics."
+          );
+        } else {
+          setCounts({
+            complaints: results[0].count ?? 0,
+            votes: results[1].count ?? 0,
+            notifications: results[2].count ?? 0,
           });
         }
       } catch (err) {
@@ -106,12 +189,12 @@ export default function Dashboard() {
       }
     }
 
-    loadUser();
+    void loadDashboard();
 
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [navigate, refresh]);
 
   async function logout() {
     const { error } = await supabase.auth.signOut();
@@ -124,87 +207,190 @@ export default function Dashboard() {
     navigate("/login", { replace: true });
   }
 
-  if (loading) {
-    return <main className="dashboard-page">Loading your dashboard...</main>;
-  }
-
-  if (error) {
-    return (
-      <main className="dashboard-page">
-        <p className="auth-error">{error}</p>
-        <button onClick={() => navigate("/login")}>
-          Back to Login
-        </button>
-      </main>
-    );
-  }
-
-  if (!user) return null;
+  const statistics = [
+    {
+      title: "My Complaints",
+      value: counts?.complaints,
+      icon: FileText,
+      path: "/complaints",
+      color: "orange",
+    },
+    {
+      title: "Polls Voted",
+      value: counts?.votes,
+      icon: Vote,
+      path: "/polls",
+      color: "green",
+    },
+    {
+      title: "Unread Notifications",
+      value: counts?.notifications,
+      icon: Bell,
+      path: "/notifications",
+      color: "blue",
+    },
+  ];
 
   return (
     <>
       <Navbar />
-      <Stats />
 
-      <main className="dashboard-page">
-        <section className="dashboard-welcome">
-          <div className="dashboard-avatar">
-            <UserRound size={28} />
-          </div>
-
+      <main className="citizen-dashboard">
+        <div className="cd-heading">
           <div>
             <span className="eyebrow">CITIZEN PORTAL</span>
-            <h1>Welcome, {user.name}!</h1>
-            <p>
-              Access your village services, complaints and community updates.
-            </p>
+            <h1>Citizen Dashboard</h1>
+            <p>Manage your village activities in one place.</p>
           </div>
 
-          <button className="logout-button" onClick={logout}>
-            <LogOut size={17} /> Logout
+          <button
+            className="cd-secondary"
+            disabled={loading}
+            onClick={() => setRefresh((value) => value + 1)}
+          >
+            <RefreshCw size={17} />
+            Refresh
           </button>
-        </section>
+        </div>
 
-        <section className="dashboard-section">
-          <div className="dashboard-section-heading">
-            <div>
-              <h2>Your Services</h2>
-              <p>Choose a module to continue.</p>
-            </div>
+        {loading && <p role="status">Loading dashboard...</p>}
+
+        {error && (
+          <div className="cd-error" role="alert">
+            {error}
           </div>
+        )}
 
-          <div className="dashboard-grid">
-            {dashboardLinks.map((item) => {
-              const Icon = item.icon;
+        {!loading && profile && (
+          <>
+            <section className="cd-welcome">
+              <div>
+                <span className="cd-welcome-label">
+                  YOUR DIGITAL VILLAGE
+                </span>
 
-              return (
-                <Link
-                  to={item.path}
-                  className="dashboard-card"
-                  key={item.title}
-                >
-                  <div className="dashboard-card-icon">
-                    <Icon size={23} />
+                <h2>
+                  Welcome back, {profile.full_name || "Citizen"}!
+                </h2>
+
+                <p>
+                  Stay connected with your village and access
+                  essential services.
+                </p>
+
+                <span className="cd-date">
+                  <CalendarDays size={17} />
+                  {new Date().toLocaleDateString("en-IN", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+
+              <Landmark className="cd-welcome-art" size={125} />
+            </section>
+
+            {statsError && (
+              <p className="cd-error" role="alert">{statsError}</p>
+            )}
+
+            <section className="cd-stat-grid">
+              {statistics.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <Link
+                    className="cd-stat-card"
+                    key={item.title}
+                    to={item.path}
+                  >
+                    <div className="cd-card-top">
+                      <span className={`cd-icon ${item.color}`}>
+                        <Icon size={23} />
+                      </span>
+                      <ArrowRight size={18} />
+                    </div>
+
+                    <p>{item.title}</p>
+                    <strong>{item.value ?? "—"}</strong>
+                  </Link>
+                );
+              })}
+            </section>
+
+            <section className="cd-section">
+              <h2>Quick Access</h2>
+              <p>Everything you need from your village portal.</p>
+
+              <div className="cd-module-grid">
+                {modules.map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      className="cd-module-card"
+                      to={item.path}
+                      key={item.title}
+                    >
+                      <span className="cd-icon green">
+                        <Icon size={24} />
+                      </span>
+
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+
+                      <span className="cd-module-link">
+                        Explore <ArrowRight size={16} />
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="cd-profile">
+              <div className="cd-heading">
+                <h2>My Profile</h2>
+
+                <button className="cd-secondary" onClick={logout}>
+                  <LogOut size={17} />
+                  Logout
+                </button>
+              </div>
+
+              <div className="cd-profile-body">
+                <div className="cd-avatar">
+                  <UserRound size={35} />
+                </div>
+
+                <div className="cd-profile-grid">
+                  <div>
+                    <small>Full Name</small>
+                    <strong>{profile.full_name}</strong>
                   </div>
-
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-
-                  <span>
-                    Open module <ArrowRight size={16} />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="dashboard-profile">
-          <h2>Profile Information</h2>
-          <p><strong>Name:</strong> {user.name}</p>
-          <p><strong>Email:</strong> {user.email}</p>
-          <p><strong>Account type:</strong> Citizen</p>
-        </section>
+                  <div>
+                    <small>Email Address</small>
+                    <strong>{profile.email}</strong>
+                  </div>
+                  <div>
+                    <small>Village</small>
+                    <strong>{profile.village || "Not provided"}</strong>
+                  </div>
+                  <div>
+                    <small>Phone Number</small>
+                    <strong>{profile.phone || "Not provided"}</strong>
+                  </div>
+                  <div>
+                    <small>Account Type</small>
+                    <strong>Citizen</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
       </main>
     </>
   );

@@ -29,6 +29,7 @@ import AdminComplaints from "./pages/admin/AdminComplaints";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 
 import "./App.css";
+import "./pages/CitizenUI.css";
 
 function ModulePlaceholder({ title }: { title: string }) {
   return (

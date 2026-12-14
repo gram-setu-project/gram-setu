@@ -1,2 +1,11 @@
+
 import { Browse } from "./Governance";
-export default function Events() { return <Browse kind="events"/>; }
+import "./CitizenUI.css";
+
+export default function Events() {
+  return (
+    <div className="cu-events">
+      <Browse kind="events" />
+    </div>
+  );
+}

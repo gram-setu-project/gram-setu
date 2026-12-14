@@ -1,2 +1,11 @@
+
 import { Browse } from "./Governance";
-export default function VillageInfo() { return <Browse kind="village"/>; }
+import "./CitizenUI.css";
+
+export default function VillageInfo() {
+  return (
+    <div className="cu-village">
+      <Browse kind="village" />
+    </div>
+  );
+}

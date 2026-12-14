@@ -1,0 +1,625 @@
+
+/* ==========================================
+   GRAM SETU - ADMIN DASHBOARD REDESIGN
+   Phase 7.1
+========================================== */
+
+.gs-admin-dashboard {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #193c2b;
+}
+
+/* Page heading */
+
+.gs-dash-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.gs-dash-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #287847;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.gs-dash-heading h1 {
+  font-size: clamp(25px, 3vw, 32px);
+  margin: 8px 0;
+  color: #174b35;
+}
+
+.gs-dash-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #718477;
+}
+
+.gs-dash-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border: 1px solid #dce5d8;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #174b35;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gs-dash-refresh:hover {
+  background: #eaf3e8;
+}
+
+.gs-dash-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Welcome banner */
+
+.gs-dash-welcome {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px;
+  min-height: 180px;
+  border-radius: 16px;
+  background: linear-gradient(
+    115deg,
+    #164b35,
+    #267447
+  );
+  color: white;
+}
+
+.gs-dash-welcome > div {
+  position: relative;
+  z-index: 1;
+}
+
+.gs-dash-welcome > div > span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #b8dfc5;
+}
+
+.gs-dash-welcome h2 {
+  font-size: clamp(24px, 3vw, 31px);
+  margin: 12px 0;
+}
+
+.gs-dash-welcome p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #d5eadb;
+}
+
+.gs-dash-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #ffffff18;
+  font-size: 12px;
+}
+
+.gs-dash-banner-icon {
+  flex-shrink: 0;
+  margin-left: 20px;
+  color: #ffffff25;
+}
+
+/* Statistics */
+
+.gs-dash-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gs-dash-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  min-width: 0;
+  background: white;
+  border: 1px solid #e0e8dd;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px #193c2b05;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.gs-dash-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px #193c2b12;
+}
+
+.gs-dash-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #91a397;
+}
+
+.gs-dash-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+}
+
+.gs-dash-icon.green {
+  background: #e3f3e7;
+  color: #218348;
+}
+
+.gs-dash-icon.orange {
+  background: #fff1db;
+  color: #b7791f;
+}
+
+.gs-dash-icon.blue {
+  background: #e7efff;
+  color: #3266cb;
+}
+
+.gs-dash-icon.purple {
+  background: #f0e9ff;
+  color: #8054c8;
+}
+
+.gs-dash-stat > span {
+  color: #718477;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.gs-dash-stat > strong {
+  color: #174b35;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+/* Dashboard panels */
+
+.gs-dash-two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.gs-dash-panel {
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e0e8dd;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #193c2b05;
+}
+
+.gs-dash-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  color: #287847;
+}
+
+.gs-dash-panel-heading h2 {
+  margin: 0;
+  color: #174b35;
+  font-size: 18px;
+}
+
+.gs-dash-panel-heading p {
+  margin: 7px 0 0;
+  color: #839086;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Complaint doughnut chart */
+
+.gs-dash-chart-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 15px 0 25px;
+}
+
+.gs-dash-donut {
+  width: 166px;
+  height: 166px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.gs-dash-donut-center {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.gs-dash-donut-center strong {
+  color: #174b35;
+  font-size: 32px;
+}
+
+.gs-dash-donut-center span {
+  color: #718477;
+  font-size: 10px;
+}
+
+.gs-dash-legend {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 130px;
+  gap: 15px;
+}
+
+.gs-dash-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #66766b;
+}
+
+.gs-dash-legend strong {
+  margin-left: auto;
+  color: #174b35;
+}
+
+.gs-dash-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Resolution progress bar */
+
+.gs-dash-resolution {
+  padding: 16px;
+  border-radius: 10px;
+  background: #f2f7f0;
+}
+
+.gs-dash-resolution > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #53695a;
+}
+
+.gs-dash-progress {
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #dce9dc;
+}
+
+.gs-dash-progress span {
+  display: block;
+  height: 100%;
+  background: #26945b;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+/* Quick actions */
+
+.gs-dash-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gs-dash-actions a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 11px;
+  min-width: 0;
+  border: 1px solid #e0e8dd;
+  border-radius: 9px;
+  background: #f8faf7;
+  color: #287847;
+  transition: background 0.2s;
+}
+
+.gs-dash-actions a:hover {
+  background: #e3f1e4;
+  border-color: #b7d5bc;
+}
+
+.gs-dash-actions a span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gs-dash-actions svg {
+  flex-shrink: 0;
+}
+
+/* View all links */
+
+.gs-dash-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #287847;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gs-dash-view:hover {
+  text-decoration: underline;
+}
+
+/* Recent complaints table */
+
+.gs-dash-table-wrapper {
+  overflow-x: auto;
+}
+
+.gs-dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.gs-dash-table th {
+  padding: 14px;
+  background: #f3f7f1;
+  color: #718477;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gs-dash-table td {
+  padding: 17px 14px;
+  border-bottom: 1px solid #edf0ea;
+  color: #355642;
+  overflow-wrap: anywhere;
+}
+
+.gs-dash-table tbody tr:hover {
+  background: #f8faf7;
+}
+
+/* Status indicators */
+
+.gs-dash-status {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #edf0ed;
+  color: #53695a;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gs-dash-status.resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.gs-dash-status.in-progress {
+  background: #fff3cd;
+  color: #a16207;
+}
+
+.gs-dash-status.submitted {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.gs-dash-status.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Recent activity */
+
+.gs-dash-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0ea;
+}
+
+.gs-dash-list-item:last-child {
+  border-bottom: none;
+}
+
+.gs-dash-list-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gs-dash-list-content strong {
+  display: block;
+  color: #244431;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gs-dash-list-content small {
+  display: block;
+  margin-top: 5px;
+  color: #839086;
+  font-size: 11px;
+}
+
+.gs-dash-event-date {
+  width: 45px;
+  height: 51px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #e5f2e5;
+  color: #287847;
+}
+
+.gs-dash-event-date strong {
+  font-size: 20px;
+}
+
+.gs-dash-event-date small {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+/* Loading and error states */
+
+.gs-dash-empty,
+.gs-dash-muted {
+  color: #718477;
+  font-size: 13px;
+}
+
+.gs-dash-empty {
+  padding: 24px 10px;
+  text-align: center;
+}
+
+.gs-dash-error {
+  padding: 15px;
+  background: #fff0f0;
+  color: #b42318;
+  border: 1px solid #f0cece;
+  border-radius: 9px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.gs-dash-spin {
+  animation: gs-dashboard-spin 1s linear infinite;
+}
+
+@keyframes gs-dashboard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive design */
+
+@media (max-width: 1250px) {
+  .gs-dash-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  .gs-dash-two-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .gs-dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .gs-admin-dashboard {
+    gap: 16px;
+  }
+
+  .gs-dash-heading {
+    flex-wrap: wrap;
+  }
+
+  .gs-dash-welcome {
+    padding: 23px;
+  }
+
+  .gs-dash-banner-icon {
+    display: none;
+  }
+
+  .gs-dash-stats {
+    gap: 10px;
+  }
+
+  .gs-dash-stat {
+    padding: 15px;
+  }
+
+  .gs-dash-stat > strong {
+    font-size: 25px;
+  }
+
+  .gs-dash-panel {
+    padding: 16px;
+  }
+
+  .gs-dash-panel-heading {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .gs-dash-stats,
+  .gs-dash-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-admin-dashboard *,
+  .gs-admin-dashboard *::before,
+  .gs-admin-dashboard *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
