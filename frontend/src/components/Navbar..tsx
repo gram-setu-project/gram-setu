@@ -115,6 +115,7 @@ export default function Navbar() {
         <Link to="/polls">Polls</Link>
         <Link to="/village-info">Village Info</Link>
         <Link to="/events">Events</Link>
+        <Link to="/calendar">Calendar</Link>
         <Link to="/jobs">Jobs</Link>
       </nav>
 
@@ -135,6 +136,7 @@ export default function Navbar() {
           {profileOpen && (
             <div className="profile-dropdown">
               <p>{currentUser.email}</p>
+              <Link to="/notifications" onClick={() => setProfileOpen(false)}>Notifications</Link>
 
               <Link
                 to={currentUser.role === "admin" ? "/admin" : "/dashboard"}

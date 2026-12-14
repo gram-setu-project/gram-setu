@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 const adminLinks = [
+  { title: "Notifications", path: "/admin/notifications", icon: Bell },
   {
     title: "Dashboard",
     path: "/admin",

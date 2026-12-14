@@ -1,3 +1,4 @@
+import { Stats } from "./Governance";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -143,6 +144,7 @@ export default function Dashboard() {
   return (
     <>
       <Navbar />
+      <Stats />
 
       <main className="dashboard-page">
         <section className="dashboard-welcome">

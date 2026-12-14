@@ -1,3 +1,12 @@
+import AdminPolls from "./pages/admin/AdminPolls";
+import AdminServices from "./pages/admin/AdminServices";
+import AdminEvents from "./pages/admin/AdminEvents";
+import AdminJobs from "./pages/admin/AdminJobs";
+import AdminVillageInfo from "./pages/admin/AdminVillageInfo";
+import AdminCitizens from "./pages/admin/AdminCitizens";
+import AdminNotifications from "./pages/admin/AdminNotifications";
+import Calendar from "./pages/Calendar";
+import Notifications from "./pages/Notifications";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // Citizen pages
@@ -71,6 +80,7 @@ export default function App() {
             CITIZEN DASHBOARD
         ========================= */}
 
+        <Route path="/notifications" element={<Notifications />} />
         <Route path="/dashboard" element={<Dashboard />} />
 
 
@@ -99,7 +109,7 @@ export default function App() {
           <Route
             path="polls"
             element={
-              <ModulePlaceholder title="Manage Polls" />
+              <AdminPolls />
             }
           />
 
@@ -107,7 +117,7 @@ export default function App() {
           <Route
             path="services"
             element={
-              <ModulePlaceholder title="Manage Services" />
+              <AdminServices />
             }
           />
 
@@ -115,7 +125,7 @@ export default function App() {
           <Route
             path="events"
             element={
-              <ModulePlaceholder title="Manage Events" />
+              <AdminEvents />
             }
           />
 
@@ -123,7 +133,7 @@ export default function App() {
           <Route
             path="jobs"
             element={
-              <ModulePlaceholder title="Manage Jobs" />
+              <AdminJobs />
             }
           />
 
@@ -131,7 +141,7 @@ export default function App() {
           <Route
             path="village-info"
             element={
-              <ModulePlaceholder title="Manage Village Information" />
+              <AdminVillageInfo />
             }
           />
 
@@ -139,10 +149,11 @@ export default function App() {
           <Route
             path="citizens"
             element={
-              <ModulePlaceholder title="Manage Citizens" />
+              <AdminCitizens />
             }
           />
 
+          <Route path="notifications" element={<AdminNotifications />} />
           {/* Unknown admin routes */}
           <Route
             path="*"
@@ -161,7 +172,7 @@ export default function App() {
         <Route
           path="/calendar"
           element={
-            <ModulePlaceholder title="Calendar & Events" />
+            <Calendar />
           }
         />
 
